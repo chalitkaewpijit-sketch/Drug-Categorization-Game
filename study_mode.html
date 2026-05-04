@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Mode - Drug Categorization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 25px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 800;
+        }
+
+        .study-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .drug-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            min-width: 300px;
+            max-width: 500px;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .drug-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.5);
+        }
+
+        .drug-name {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .drug-info {
+            font-size: 1.1em;
+            opacity: 0.95;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .drug-card.flipped .drug-name {
+            display: none;
+        }
+
+        .drug-card.flipped .drug-info {
+            display: block;
+        }
+
+        .flip-hint {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .question {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 25px;
+        }
+
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .category-btn {
+            padding: 18px 20px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .category-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .category-btn.correct {
+            background: #4ECDC4;
+            color: white;
+            border-color: #4ECDC4;
+            animation: popIn 0.5s ease;
+        }
+
+        .category-btn.wrong {
+            background: #FF6B6B;
+            color: white;
+            border-color: #FF6B6B;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback.correct {
+            color: #4ECDC4;
+            display: block;
+        }
+
+        .feedback.wrong {
+            color: #FF6B6B;
+            display: block;
+        }
+
+        .next-btn {
+            display: none;
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .completion-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .completion-modal.show {
+            display: flex;
+        }
+
+        .completion-content {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.4s ease;
+        }
+
+        .completion-content h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+        }
+
+        .completion-content p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.15em;
+        }
+
+        .completion-stat {
+            font-size: 3em;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .completion-btn {
+            display: inline-block;
+            margin-top: 20px;
+            margin-right: 10px;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .completion-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .completion-btn.secondary {
+            background: white;
+            color: #667eea;
+            border: 3px solid #667eea;
+        }
+
+        .completion-btn.secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .info-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-modal.show {
+            display: flex;
+        }
+
+        .info-modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.4s ease;
+        }
+
+        .info-modal-content h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+
+        .info-modal-content .category-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .info-modal-content .drug-details {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .info-modal-content .drug-details p {
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .info-modal-content .got-it-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .info-modal-content .got-it-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Back to Home</a>
+
+        <div class="header">
+            <h1>📚 Study Mode</h1>
+            <p>Click the correct category for each drug</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value"><span id="correctCount">0</span></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total</div>
+                <div class="stat-value"><span id="totalCount">0</span></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Progress</div>
+                <div class="stat-value"><span id="progressPercent">0</span>%</div>
+            </div>
+        </div>
+
+        <div class="study-area">
+            <div class="question">Which category does this drug belong to?</div>
+
+            <div class="drug-card" id="drugCard">
+                <div class="drug-name" id="drugName">Drug Name</div>
+                <div class="drug-info" id="drugInfo">Drug Info</div>
+                <div class="flip-hint">Click to flip</div>
+            </div>
+
+            <div class="category-buttons" id="categoryButtons"></div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <button class="next-btn" id="nextBtn" onclick="nextDrug()">Next Drug →</button>
+        </div>
+    </div>
+
+    <div class="info-modal" id="infoModal">
+        <div class="info-modal-content">
+            <h2 id="modalDrugName">Drug Name</h2>
+            <div class="category-badge" id="modalCategory">Category</div>
+            <div class="drug-details">
+                <p id="modalDrugInfo">Drug information</p>
+            </div>
+            <button class="got-it-btn" onclick="closeInfoModal()">Got it! → Next Drug</button>
+        </div>
+    </div>
+
+    <div class="completion-modal" id="completionModal">
+        <div class="completion-content">
+            <h2>🎉 Great Job!</h2>
+            <p>You've studied all drugs!</p>
+            <div class="completion-stat" id="finalScore">0/0</div>
+            <p id="finalMessage"></p>
+            <button class="completion-btn" onclick="resetStudy()">Study Again</button>
+            <a href="index.html" class="completion-btn secondary">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            'Muscarinic Agonists (M)': {
+                className: 'chol-mus-ag',
+                drugs: [
+                    { name: 'Acetylcholine', info: 'Choline ester • Direct M agonist • Eye surgery' },
+                    { name: 'Methacholine', info: 'Choline ester • M agonist • Bronchoprovocation' },
+                    { name: 'Bethanechol', info: 'Choline ester • M3-selective • Bladder atony' },
+                    { name: 'Carbachol', info: 'Choline ester • AChE-resistant • Glaucoma' },
+                    { name: 'Pilocarpine', info: 'Alkaloid • M agonist • Glaucoma, Sjögren\'s' },
+                    { name: 'Cevimeline', info: 'Alkaloid • M agonist • Sjögren\'s syndrome' }
+                ]
+            },
+            'Nicotinic Agonists (N)': {
+                className: 'chol-nic-ag',
+                drugs: [
+                    { name: 'Nicotine', info: 'Alkaloid • Nicotinic agonist • Smoking cessation' },
+                    { name: 'Succinylcholine', info: 'Synthetic • Depolarizing NMB • Anesthesia' },
+                    { name: 'Varenicline', info: 'Synthetic • Partial nicotinic • Smoking cessation' }
+                ]
+            },
+            'AChE Inhibitors': {
+                className: 'chol-ache',
+                drugs: [
+                    { name: 'Neostigmine', info: 'Carbamate • Reversible AChE • Myasthenia gravis' },
+                    { name: 'Pyridostigmine', info: 'Carbamate • Reversible AChE • MG long-term' },
+                    { name: 'Physostigmine', info: 'Carbamate • Reversible AChE • Atropine OD' },
+                    { name: 'Rivastigmine', info: 'Carbamate • Pseudo-irreversible • Alzheimer\'s' },
+                    { name: 'Echothiophate', info: 'Organophosphate • Irreversible • Glaucoma' },
+                    { name: 'Edrophonium', info: 'Quaternary • Reversible AChE • MG diagnosis' },
+                    { name: 'Donepezil', info: 'Misc • Reversible AChE • Alzheimer\'s' },
+                    { name: 'Galantamine', info: 'Alkaloid • Reversible AChE • Alzheimer\'s' }
+                ]
+            },
+            'Muscarinic Antagonists': {
+                className: 'chol-mus-ant',
+                drugs: [
+                    { name: 'Atropine', info: 'Alkaloid • Non-selective • Organophosphate' },
+                    { name: 'Scopolamine', info: 'Alkaloid • Non-selective • Motion sickness' }
+                ]
+            },
+            'Nicotinic Antagonists (NMB)': {
+                className: 'chol-nmb',
+                drugs: [
+                    { name: 'Rocuronium', info: 'Steroid-based • Non-depolarizing • Surgery' },
+                    { name: 'Atracurium', info: 'Isoquinoline • Non-depolarizing • Surgery' },
+                    { name: 'Cisatracurium', info: 'Organ-independent • Non-depolarizing • ICU' },
+                    { name: 'Tubocurarine', info: 'Natural alkaloid • Non-depolarizing • Classic' }
+                ]
+            },
+            'α1 Agonists': {
+                className: 'sym-a1-ag',
+                drugs: [
+                    { name: 'Phenylephrine', info: 'Direct α1 • Vasoconstriction • Decongestant' },
+                    { name: 'Oxymetazoline', info: 'Direct α1 • Topical • Nasal decongestion' }
+                ]
+            },
+            'α2 Agonists': {
+                className: 'sym-a2-ag',
+                drugs: [
+                    { name: 'Clonidine', info: 'Central α2 • Presynaptic • Hypertension' },
+                    { name: 'Methyldopa', info: 'Prodrug • Central α2 • Pregnancy HTN' }
+                ]
+            },
+            'β1 Agonists': {
+                className: 'sym-b1-ag',
+                drugs: [
+                    { name: 'Dobutamine', info: 'Direct β1 • Selective • Heart failure' }
+                ]
+            },
+            'β2 Agonists': {
+                className: 'sym-b2-ag',
+                drugs: [
+                    { name: 'Albuterol', info: 'Direct β2 SABA • Selective • Asthma' },
+                    { name: 'Terbutaline', info: 'Direct β2 SABA • Selective • Asthma' },
+                    { name: 'Ritodrine', info: 'Direct β2 • Selective • Preterm labor' }
+                ]
+            },
+            'Mixed α+β Agonists': {
+                className: 'sym-mix-ag',
+                drugs: [
+                    { name: 'Epinephrine', info: 'Catecholamine • α > β • Anaphylaxis' },
+                    { name: 'Norepinephrine', info: 'Catecholamine • α > β1 • Shock' },
+                    { name: 'Ephedrine', info: 'Natural alkaloid • α & β • Hypotension' },
+                    { name: 'Pseudoephedrine', info: 'Synthetic • α1 > α2 • Decongestant' }
+                ]
+            },
+            'β-Blockers β1-selective': {
+                className: 'sym-b-select',
+                drugs: [
+                    { name: 'Atenolol', info: 'β1-selective • Cardioselective • HTN' },
+                    { name: 'Metoprolol', info: 'β1-selective • Cardioselective • Heart failure' },
+                    { name: 'Bisoprolol', info: 'β1-selective • Highly selective • HTN' },
+                    { name: 'Nebivolol', info: 'β1-selective • NO-releasing • Heart failure' }
+                ]
+            },
+            'β-Blockers Non-selective': {
+                className: 'sym-b-non',
+                drugs: [
+                    { name: 'Propranolol', info: 'Non-selective β • Prototype • HTN' },
+                    { name: 'Timolol', info: 'Non-selective β • Eye drops • Glaucoma' },
+                    { name: 'Nadolol', info: 'Non-selective β • Long-acting • HTN' }
+                ]
+            },
+            'α-Blockers α1-selective': {
+                className: 'sym-a-select',
+                drugs: [
+                    { name: 'Prazosin', info: 'α1-selective • First-dose syncope • HTN' },
+                    { name: 'Doxazosin', info: 'α1-selective • Long-acting • HTN, BPH' },
+                    { name: 'Terazosin', info: 'α1-selective • Moderate • BPH' },
+                    { name: 'Tamsulosin', info: 'α1A-selective • Uroselective • BPH' },
+                    { name: 'Silodosin', info: 'α1A-selective • Highly selective • BPH' },
+                    { name: 'Alfuzosin', info: 'α1-selective • Uroselective • BPH' }
+                ]
+            },
+            'α-Blockers Non-selective': {
+                className: 'sym-a-non',
+                drugs: [
+                    { name: 'Phentolamine', info: 'Non-selective • Reversible • Pheochromocytoma' },
+                    { name: 'Phenoxybenzamine', info: 'Non-selective • Irreversible • Pre-op prep' }
+                ]
+            },
+            'Mixed α+β Blockers': {
+                className: 'sym-mix-block',
+                drugs: [
+                    { name: 'Labetalol', info: 'Mixed α+β • Dual action • Emergency HTN' },
+                    { name: 'Carvedilol', info: 'Mixed α+β • Combined • Heart failure' }
+                ]
+            },
+            'Central Sympatholytics': {
+                className: 'sym-central',
+                drugs: [
+                    { name: 'Clonidine', info: 'α2 agonist • Central • Hypertension' },
+                    { name: 'Methyldopa', info: 'α2 agonist • Prodrug • Pregnancy HTN' },
+                    { name: 'Metyrosine', info: 'Tyrosine hydroxylase inhibitor • Synthesis ↓' }
+                ]
+            }
+        };
+
+        let allDrugs = [];
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let answered = false;
+        let selectedCategory = null;
+
+        function initStudy() {
+            // Flatten all drugs
+            allDrugs = [];
+            Object.entries(categories).forEach(([catName, data]) => {
+                allDrugs = allDrugs.concat(
+                    data.drugs.map(drug => ({ ...drug, category: catName }))
+                );
+            });
+
+            // Shuffle
+            allDrugs.sort(() => Math.random() - 0.5);
+
+            document.getElementById('totalCount').textContent = allDrugs.length;
+            loadDrug();
+        }
+
+        function loadDrug() {
+            if (currentIndex >= allDrugs.length) {
+                showCompletion();
+                return;
+            }
+
+            const drug = allDrugs[currentIndex];
+            document.getElementById('drugName').textContent = drug.name;
+            document.getElementById('drugInfo').textContent = drug.info;
+            document.getElementById('drugCard').classList.remove('flipped');
+
+            answered = false;
+            selectedCategory = null;
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('nextBtn').classList.remove('show');
+
+            renderCategoryButtons(drug.category);
+        }
+
+        function renderCategoryButtons(correctCategory) {
+            const container = document.getElementById('categoryButtons');
+            container.innerHTML = '';
+
+            Object.keys(categories).forEach(catName => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn';
+                btn.textContent = catName;
+                btn.onclick = () => checkAnswer(btn, catName, correctCategory);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selectedCat, correctCat) {
+            const isCorrect = selectedCat === correctCat;
+
+            if (isCorrect) {
+                answered = true;
+                btn.classList.add('correct');
+                document.getElementById('feedback').className = 'feedback correct';
+                document.getElementById('feedback').textContent = '✅ Correct!';
+                correctAnswers++;
+                document.getElementById('correctCount').textContent = correctAnswers;
+                document.getElementById('progressPercent').textContent = Math.round((correctAnswers / allDrugs.length) * 100);
+
+                // Show info modal
+                const drug = allDrugs[currentIndex];
+                document.getElementById('modalDrugName').textContent = drug.name;
+                document.getElementById('modalCategory').textContent = drug.category;
+                document.getElementById('modalDrugInfo').textContent = drug.info;
+                setTimeout(() => {
+                    document.getElementById('infoModal').classList.add('show');
+                }, 500);
+            } else {
+                btn.classList.add('wrong');
+                document.getElementById('feedback').className = 'feedback wrong';
+                document.getElementById('feedback').textContent = '❌ Wrong! Try another.';
+                // Remove wrong class after animation
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                }, 500);
+            }
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModal').classList.remove('show');
+            nextDrug();
+        }
+
+        function nextDrug() {
+            currentIndex++;
+            loadDrug();
+        }
+
+        function showCompletion() {
+            document.getElementById('finalScore').textContent = correctAnswers + '/' + allDrugs.length;
+            const percentage = Math.round((correctAnswers / allDrugs.length) * 100);
+            let message = '';
+            if (percentage === 100) {
+                message = '🌟 Perfect Score! You\'re a pharmacology expert!';
+            } else if (percentage >= 80) {
+                message = '🎯 Excellent work! Great understanding!';
+            } else if (percentage >= 60) {
+                message = '👍 Good job! Keep practicing!';
+            } else {
+                message = '💪 Keep studying! You\'ll improve!';
+            }
+            document.getElementById('finalMessage').textContent = message;
+            document.getElementById('completionModal').classList.add('show');
+        }
+
+        function resetStudy() {
+            currentIndex = 0;
+            correctAnswers = 0;
+            document.getElementById('correctCount').textContent = 0;
+            document.getElementById('progressPercent').textContent = 0;
+            document.getElementById('completionModal').classList.remove('show');
+            initStudy();
+        }
+
+        // Flip card on click
+        document.getElementById('drugCard').addEventListener('click', function() {
+            if (!answered) {
+                this.classList.toggle('flipped');
+            }
+        });
+
+        // Initialize
+        window.onload = initStudy;
+    </script>
+</body>
+</html>

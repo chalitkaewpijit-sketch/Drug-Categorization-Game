@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Categorization Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            font-weight: 800;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            color: white;
+            font-weight: 800;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 3px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-left: 5px solid #667eea;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            color: #0d47a1;
+        }
+
+        .instructions h3 {
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .instructions ul {
+            margin-left: 25px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            height: 700px;
+        }
+
+        /* CATEGORIES COLUMN */
+        .categories-section {
+            display: flex;
+            flex-direction: column;
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .categories-title {
+            font-size: 1.3em;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            text-align: center;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            overflow-y: auto;
+            padding-right: 10px;
+            flex: 1;
+        }
+
+        .board::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .board::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .board::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .board::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        .category-colors {
+            --chol-mus-ag: #FF6B6B;
+            --chol-nic-ag: #FF9999;
+            --chol-ache: #4ECDC4;
+            --chol-mus-ant: #FFE66D;
+            --chol-nmb: #FFD700;
+            --sym-a1-ag: #95E1D3;
+            --sym-a2-ag: #87CEEB;
+            --sym-b1-ag: #C7CEEA;
+            --sym-b2-ag: #B0E0E6;
+            --sym-mix-ag: #F38181;
+            --sym-b-select: #AA96DA;
+            --sym-b-non: #9966CC;
+            --sym-a-select: #C7CEEA;
+            --sym-a-non: #B0C4DE;
+            --sym-mix-block: #DDA0DD;
+            --sym-central: #98FB98;
+        }
+
+        .category-box {
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            background: white;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 250px;
+        }
+
+        .category-box.chol-mus-ag { border-color: var(--chol-mus-ag); background: rgba(255, 107, 107, 0.05); }
+        .category-box.chol-nic-ag { border-color: var(--chol-nic-ag); background: rgba(255, 153, 153, 0.05); }
+        .category-box.chol-ache { border-color: var(--chol-ache); background: rgba(78, 205, 196, 0.05); }
+        .category-box.chol-mus-ant { border-color: var(--chol-mus-ant); background: rgba(255, 230, 109, 0.05); }
+        .category-box.chol-nmb { border-color: var(--chol-nmb); background: rgba(255, 215, 0, 0.05); }
+        .category-box.sym-a1-ag { border-color: var(--sym-a1-ag); background: rgba(149, 225, 211, 0.05); }
+        .category-box.sym-a2-ag { border-color: var(--sym-a2-ag); background: rgba(135, 206, 235, 0.05); }
+        .category-box.sym-b1-ag { border-color: var(--sym-b1-ag); background: rgba(199, 206, 234, 0.05); }
+        .category-box.sym-b2-ag { border-color: var(--sym-b2-ag); background: rgba(176, 224, 230, 0.05); }
+        .category-box.sym-mix-ag { border-color: var(--sym-mix-ag); background: rgba(243, 129, 129, 0.05); }
+        .category-box.sym-b-select { border-color: var(--sym-b-select); background: rgba(170, 150, 218, 0.05); }
+        .category-box.sym-b-non { border-color: var(--sym-b-non); background: rgba(153, 102, 204, 0.05); }
+        .category-box.sym-a-select { border-color: var(--sym-a-select); background: rgba(199, 206, 234, 0.05); }
+        .category-box.sym-a-non { border-color: var(--sym-a-non); background: rgba(176, 196, 222, 0.05); }
+        .category-box.sym-mix-block { border-color: var(--sym-mix-block); background: rgba(221, 160, 221, 0.05); }
+        .category-box.sym-central { border-color: var(--sym-central); background: rgba(152, 251, 152, 0.05); }
+
+        .category-title {
+            font-size: 1em;
+            font-weight: 800;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            text-align: center;
+            color: #000;
+            background-color: transparent;
+        }
+
+        .category-box.chol-mus-ag .category-title { background: var(--chol-mus-ag); }
+        .category-box.chol-nic-ag .category-title { background: var(--chol-nic-ag); }
+        .category-box.chol-ache .category-title { background: var(--chol-ache); }
+        .category-box.chol-mus-ant .category-title { background: var(--chol-mus-ant); }
+        .category-box.chol-nmb .category-title { background: var(--chol-nmb); }
+        .category-box.sym-a1-ag .category-title { background: var(--sym-a1-ag); }
+        .category-box.sym-a2-ag .category-title { background: var(--sym-a2-ag); }
+        .category-box.sym-b1-ag .category-title { background: var(--sym-b1-ag); }
+        .category-box.sym-b2-ag .category-title { background: var(--sym-b2-ag); }
+        .category-box.sym-mix-ag .category-title { background: var(--sym-mix-ag); }
+        .category-box.sym-b-select .category-title { background: var(--sym-b-select); }
+        .category-box.sym-b-non .category-title { background: var(--sym-b-non); }
+        .category-box.sym-a-select .category-title { background: var(--sym-a-select); }
+        .category-box.sym-a-non .category-title { background: var(--sym-a-non); }
+        .category-box.sym-mix-block .category-title { background: var(--sym-mix-block); }
+        .category-box.sym-central .category-title { background: var(--sym-central); }
+
+        .placed-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex: 1;
+            overflow-y: auto;
+            align-content: start;
+        }
+
+        .placed-cards::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .placed-cards::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .placed-cards::-webkit-scrollbar-thumb {
+            background: #999;
+            border-radius: 3px;
+        }
+
+        .placed-card {
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.75em;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            min-height: 60px;
+            position: relative;
+            overflow: hidden;
+            word-break: break-word;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .placed-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+
+        .placed-card-front {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .placed-card-back {
+            display: none;
+            font-size: 0.7em;
+            line-height: 1.2;
+        }
+
+        .placed-card.flipped .placed-card-front {
+            display: none;
+        }
+
+        .placed-card.flipped .placed-card-back {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .placed-card.chol-mus-ag { background: #CC1111; color: white; }
+        .placed-card.chol-nic-ag { background: #DD4444; color: white; }
+        .placed-card.chol-ache { background: #1A9B8E; color: white; }
+        .placed-card.chol-mus-ant { background: #B8940A; color: white; }
+        .placed-card.chol-nmb { background: #CC9900; color: white; }
+        .placed-card.sym-a1-ag { background: #5A9B88; color: white; }
+        .placed-card.sym-a2-ag { background: #4A7CB8; color: white; }
+        .placed-card.sym-b1-ag { background: #8080BB; color: white; }
+        .placed-card.sym-b2-ag { background: #6AAFB8; color: white; }
+        .placed-card.sym-mix-ag { background: #CC3333; color: white; }
+        .placed-card.sym-b-select { background: #664499; color: white; }
+        .placed-card.sym-b-non { background: #553388; color: white; }
+        .placed-card.sym-a-select { background: #8080BB; color: white; }
+        .placed-card.sym-a-non { background: #6B7FA6; color: white; }
+        .placed-card.sym-mix-block { background: #B366CC; color: white; }
+        .placed-card.sym-central { background: #66BB66; color: white; }
+
+        .remove-btn {
+            background: rgba(0,0,0,0.4);
+            color: white;
+            border: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.65em;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            opacity: 0;
+        }
+
+        .placed-card:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .remove-btn:hover {
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* DRUG CARDS COLUMN */
+        .cards-section {
+            display: flex;
+            flex-direction: column;
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .cards-title {
+            font-size: 1.3em;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            text-align: center;
+        }
+
+        .cards-container {
+            background: white;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .cards-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .cards-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .card {
+            background: #d0d0d0;
+            border: 2px solid #999;
+            border-radius: 10px;
+            padding: 6px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            width: 100%;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            position: relative;
+            user-select: none;
+            font-size: 0.7em;
+            min-height: 70px;
+        }
+
+        .card:hover:not(.placed) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+            cursor: grab;
+        }
+
+        .card:active:not(.placed) {
+            cursor: grabbing;
+        }
+
+        .card.dragging {
+            opacity: 0.6;
+            transform: scale(0.95);
+        }
+
+        .card.placed {
+            display: none;
+        }
+
+        .card-front {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-drug-name {
+            font-size: 1em;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .card-flip-hint {
+            font-size: 0.6em;
+            color: #555;
+            font-weight: normal;
+        }
+
+        .card-back {
+            display: none;
+            font-size: 0.65em;
+            line-height: 1.2;
+            text-align: center;
+            color: #333;
+            font-weight: 600;
+            padding: 2px;
+        }
+
+        .card.flipped .card-front {
+            display: none;
+        }
+
+        .card.flipped .card-back {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.15em;
+        }
+
+        .modal-content .stat-value {
+            font-size: 3em;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .denial-animation {
+            animation: deny 0.5s ease;
+        }
+
+        @keyframes deny {
+            0% { transform: translateX(0); opacity: 1; }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .board {
+                max-height: 400px;
+            }
+
+            .cards-container {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💊 Drug Categorization Game</h1>
+            <p>Master autonomic pharmacology by sorting drugs into the right categories!</p>
+        </div>
+
+        <div class="instructions">
+            <h3>🎮 How to Play:</h3>
+            <ul>
+                <li>📋 Click a drug card to flip and see its information</li>
+                <li>🎯 Drag the card into the correct colored category box (left side)</li>
+                <li>✅ If RIGHT: Card moves to the category and disappears!</li>
+                <li>❌ If WRONG: Card bounces back and stays in the drug column</li>
+                <li>🏆 Place all cards correctly to become a Drug Master!</li>
+            </ul>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">✅ Correct</div>
+                <div class="stat-value"><span id="correctCount">0</span></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">❌ Remaining</div>
+                <div class="stat-value"><span id="remainingCount">0</span></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🎯 Progress</div>
+                <div class="stat-value"><span id="progressPercent">0</span>%</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <a href="index.html" class="btn btn-secondary" style="text-decoration: none;">🏠 Home</a>
+            <button class="btn btn-secondary" onclick="resetGame()">🔄 New Game</button>
+            <button class="btn btn-secondary" onclick="showHint()">💡 Get Hint</button>
+        </div>
+
+        <div class="game-area">
+            <!-- CATEGORIES COLUMN (LEFT) -->
+            <div class="categories-section">
+                <div class="categories-title">📍 Categories</div>
+                <div class="board" id="board"></div>
+            </div>
+
+            <!-- DRUG CARDS COLUMN (RIGHT) -->
+            <div class="cards-section">
+                <div class="cards-title">🎴 Drug Cards</div>
+                <div class="cards-container" id="cardsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="completionModal">
+        <div class="modal-content">
+            <h2>🎉 Congratulations!</h2>
+            <p>You've successfully categorized all drugs!</p>
+            <div class="stat-value" id="finalScore"></div>
+            <p id="performance"></p>
+            <button class="btn btn-primary" onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            'Muscarinic Agonists (M)': {
+                className: 'chol-mus-ag',
+                drugs: [
+                    { name: 'Acetylcholine', info: 'Choline ester • Direct M agonist • Eye surgery' },
+                    { name: 'Methacholine', info: 'Choline ester • M agonist • Bronchoprovocation' },
+                    { name: 'Bethanechol', info: 'Choline ester • M3-selective • Bladder atony' },
+                    { name: 'Carbachol', info: 'Choline ester • AChE-resistant • Glaucoma' },
+                    { name: 'Pilocarpine', info: 'Alkaloid • M agonist • Glaucoma, Sjögren\'s' },
+                    { name: 'Cevimeline', info: 'Alkaloid • M agonist • Sjögren\'s syndrome' }
+                ]
+            },
+            'Nicotinic Agonists (N)': {
+                className: 'chol-nic-ag',
+                drugs: [
+                    { name: 'Nicotine', info: 'Alkaloid • Nicotinic agonist • Smoking cessation' },
+                    { name: 'Succinylcholine', info: 'Synthetic • Depolarizing NMB • Anesthesia' },
+                    { name: 'Varenicline', info: 'Synthetic • Partial nicotinic • Smoking cessation' }
+                ]
+            },
+            'AChE Inhibitors': {
+                className: 'chol-ache',
+                drugs: [
+                    { name: 'Neostigmine', info: 'Carbamate • Reversible AChE • Myasthenia gravis' },
+                    { name: 'Pyridostigmine', info: 'Carbamate • Reversible AChE • MG long-term' },
+                    { name: 'Physostigmine', info: 'Carbamate • Reversible AChE • Atropine OD' },
+                    { name: 'Rivastigmine', info: 'Carbamate • Pseudo-irreversible • Alzheimer\'s' },
+                    { name: 'Echothiophate', info: 'Organophosphate • Irreversible • Glaucoma' },
+                    { name: 'Edrophonium', info: 'Quaternary • Reversible AChE • MG diagnosis' },
+                    { name: 'Donepezil', info: 'Misc • Reversible AChE • Alzheimer\'s' },
+                    { name: 'Galantamine', info: 'Alkaloid • Reversible AChE • Alzheimer\'s' }
+                ]
+            },
+            'Muscarinic Antagonists': {
+                className: 'chol-mus-ant',
+                drugs: [
+                    { name: 'Atropine', info: 'Alkaloid • Non-selective • Organophosphate' },
+                    { name: 'Scopolamine', info: 'Alkaloid • Non-selective • Motion sickness' }
+                ]
+            },
+            'Nicotinic Antagonists (NMB)': {
+                className: 'chol-nmb',
+                drugs: [
+                    { name: 'Rocuronium', info: 'Steroid-based • Non-depolarizing • Surgery' },
+                    { name: 'Atracurium', info: 'Isoquinoline • Non-depolarizing • Surgery' },
+                    { name: 'Cisatracurium', info: 'Organ-independent • Non-depolarizing • ICU' },
+                    { name: 'Tubocurarine', info: 'Natural alkaloid • Non-depolarizing • Classic' }
+                ]
+            },
+            'α1 Agonists': {
+                className: 'sym-a1-ag',
+                drugs: [
+                    { name: 'Phenylephrine', info: 'Direct α1 • Vasoconstriction • Decongestant' },
+                    { name: 'Oxymetazoline', info: 'Direct α1 • Topical • Nasal decongestion' }
+                ]
+            },
+            'α2 Agonists': {
+                className: 'sym-a2-ag',
+                drugs: [
+                    { name: 'Clonidine', info: 'Central α2 • Presynaptic • Hypertension' },
+                    { name: 'Methyldopa', info: 'Prodrug • Central α2 • Pregnancy HTN' }
+                ]
+            },
+            'β1 Agonists': {
+                className: 'sym-b1-ag',
+                drugs: [
+                    { name: 'Dobutamine', info: 'Direct β1 • Selective • Heart failure' }
+                ]
+            },
+            'β2 Agonists': {
+                className: 'sym-b2-ag',
+                drugs: [
+                    { name: 'Albuterol', info: 'Direct β2 SABA • Selective • Asthma' },
+                    { name: 'Terbutaline', info: 'Direct β2 SABA • Selective • Asthma' },
+                    { name: 'Ritodrine', info: 'Direct β2 • Selective • Preterm labor' }
+                ]
+            },
+            'Mixed α+β Agonists': {
+                className: 'sym-mix-ag',
+                drugs: [
+                    { name: 'Epinephrine', info: 'Catecholamine • α > β • Anaphylaxis' },
+                    { name: 'Norepinephrine', info: 'Catecholamine • α > β1 • Shock' },
+                    { name: 'Ephedrine', info: 'Natural alkaloid • α & β • Hypotension' },
+                    { name: 'Pseudoephedrine', info: 'Synthetic • α1 > α2 • Decongestant' }
+                ]
+            },
+            'β-Blockers β1-selective': {
+                className: 'sym-b-select',
+                drugs: [
+                    { name: 'Atenolol', info: 'β1-selective • Cardioselective • HTN' },
+                    { name: 'Metoprolol', info: 'β1-selective • Cardioselective • Heart failure' },
+                    { name: 'Bisoprolol', info: 'β1-selective • Highly selective • HTN' },
+                    { name: 'Nebivolol', info: 'β1-selective • NO-releasing • Heart failure' }
+                ]
+            },
+            'β-Blockers Non-selective': {
+                className: 'sym-b-non',
+                drugs: [
+                    { name: 'Propranolol', info: 'Non-selective β • Prototype • HTN' },
+                    { name: 'Timolol', info: 'Non-selective β • Eye drops • Glaucoma' },
+                    { name: 'Nadolol', info: 'Non-selective β • Long-acting • HTN' }
+                ]
+            },
+            'α-Blockers α1-selective': {
+                className: 'sym-a-select',
+                drugs: [
+                    { name: 'Prazosin', info: 'α1-selective • First-dose syncope • HTN' },
+                    { name: 'Doxazosin', info: 'α1-selective • Long-acting • HTN, BPH' },
+                    { name: 'Terazosin', info: 'α1-selective • Moderate • BPH' },
+                    { name: 'Tamsulosin', info: 'α1A-selective • Uroselective • BPH' },
+                    { name: 'Silodosin', info: 'α1A-selective • Highly selective • BPH' },
+                    { name: 'Alfuzosin', info: 'α1-selective • Uroselective • BPH' }
+                ]
+            },
+            'α-Blockers Non-selective': {
+                className: 'sym-a-non',
+                drugs: [
+                    { name: 'Phentolamine', info: 'Non-selective • Reversible • Pheochromocytoma' },
+                    { name: 'Phenoxybenzamine', info: 'Non-selective • Irreversible • Pre-op prep' }
+                ]
+            },
+            'Mixed α+β Blockers': {
+                className: 'sym-mix-block',
+                drugs: [
+                    { name: 'Labetalol', info: 'Mixed α+β • Dual action • Emergency HTN' },
+                    { name: 'Carvedilol', info: 'Mixed α+β • Combined • Heart failure' }
+                ]
+            },
+            'Central Sympatholytics': {
+                className: 'sym-central',
+                drugs: [
+                    { name: 'Clonidine', info: 'α2 agonist • Central • Hypertension' },
+                    { name: 'Methyldopa', info: 'α2 agonist • Prodrug • Pregnancy HTN' },
+                    { name: 'Metyrosine', info: 'Tyrosine hydroxylase inhibitor • Synthesis ↓' }
+                ]
+            }
+        };
+
+        let gameState = {
+            correctPlacements: {},
+            cardPositions: {},
+        };
+
+        let draggedCardData = null;
+
+        function initGame() {
+            renderBoard();
+            renderCards();
+            updateStats();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+
+            Object.entries(categories).forEach(([category, data]) => {
+                const categoryBox = document.createElement('div');
+                categoryBox.className = `category-box ${data.className}`;
+                categoryBox.ondrop = (e) => handleDrop(e, category);
+                categoryBox.ondragover = (e) => {
+                    e.preventDefault();
+                    categoryBox.style.transform = 'scale(1.02)';
+                    categoryBox.style.boxShadow = '0 8px 20px rgba(0,0,0,0.15)';
+                };
+                categoryBox.ondragleave = (e) => {
+                    categoryBox.style.transform = 'scale(1)';
+                    categoryBox.style.boxShadow = 'none';
+                };
+
+                const title = document.createElement('div');
+                title.className = 'category-title';
+                title.textContent = category;
+
+                const placedCards = document.createElement('div');
+                placedCards.className = 'placed-cards';
+                placedCards.id = `category-${category}`;
+
+                categoryBox.appendChild(title);
+                categoryBox.appendChild(placedCards);
+                board.appendChild(categoryBox);
+            });
+        }
+
+        function renderCards() {
+            const cardsGrid = document.getElementById('cardsGrid');
+            cardsGrid.innerHTML = '';
+
+            let allDrugs = [];
+            Object.entries(categories).forEach(([catName, data]) => {
+                allDrugs = allDrugs.concat(
+                    data.drugs.map(drug => ({ ...drug, category: catName }))
+                );
+            });
+
+            // Shuffle cards
+            allDrugs.sort(() => Math.random() - 0.5);
+
+            allDrugs.forEach((drug, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${index}`;
+                card.draggable = true;
+                card.ondragstart = (e) => handleDragStart(e, drug);
+                card.ondragend = (e) => handleDragEnd(e);
+                card.onclick = () => toggleCardFlip(card);
+
+                const front = document.createElement('div');
+                front.className = 'card-front';
+                front.innerHTML = `
+                    <div class="card-drug-name">${drug.name}</div>
+                    <div class="card-flip-hint">Click</div>
+                `;
+
+                const back = document.createElement('div');
+                back.className = 'card-back';
+                back.innerHTML = `<div>${drug.info}</div>`;
+
+                card.appendChild(front);
+                card.appendChild(back);
+                cardsGrid.appendChild(card);
+
+                card.drugData = drug;
+                gameState.cardPositions[drug.name] = card;
+            });
+
+            updateRemainingCount();
+        }
+
+        function toggleCardFlip(card) {
+            if (!card.classList.contains('placed')) {
+                card.classList.toggle('flipped');
+            }
+        }
+
+        function handleDragStart(e, drug) {
+            draggedCardData = drug;
+            const cardElements = document.querySelectorAll('.card');
+            cardElements.forEach(c => {
+                if (c.drugData && c.drugData.name === drug.name) {
+                    c.classList.add('dragging');
+                }
+            });
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(c => c.classList.remove('dragging'));
+            draggedCardData = null;
+        }
+
+        function handleDrop(e, category) {
+            e.preventDefault();
+            if (!draggedCardData) return;
+
+            const categoryBox = e.currentTarget;
+            categoryBox.style.transform = 'scale(1)';
+            categoryBox.style.boxShadow = 'none';
+
+            const isCorrect = category === draggedCardData.category;
+
+            if (isCorrect) {
+                placeCardCorrectly(draggedCardData, category);
+            } else {
+                denyCard(draggedCardData);
+            }
+        }
+
+        function placeCardCorrectly(drug, category) {
+            const data = categories[category];
+            const placedCardsContainer = document.getElementById(`category-${category}`);
+
+            const placedCard = document.createElement('div');
+            placedCard.className = `placed-card ${data.className}`;
+            placedCard.innerHTML = `
+                <div class="placed-card-front">
+                    <span style="font-weight: 800;">${drug.name}</span>
+                    <span style="font-size: 0.65em;">Click</span>
+                </div>
+                <div class="placed-card-back">${drug.info}</div>
+                <button class="remove-btn" onclick="removeCard('${drug.name}')">✕</button>
+            `;
+
+            placedCard.onclick = (e) => {
+                if (e.target.className !== 'remove-btn') {
+                    placedCard.classList.toggle('flipped');
+                }
+            };
+
+            placedCardsContainer.appendChild(placedCard);
+
+            // Find and hide the card from drug column
+            const cardElements = document.querySelectorAll('.card');
+            cardElements.forEach(c => {
+                if (c.drugData && c.drugData.name === drug.name) {
+                    c.classList.add('placed');
+                }
+            });
+
+            gameState.correctPlacements[drug.name] = true;
+            updateStats();
+            updateRemainingCount();
+            checkCompletion();
+        }
+
+        function denyCard(drug) {
+            const cardElements = document.querySelectorAll('.card');
+            cardElements.forEach(c => {
+                if (c.drugData && c.drugData.name === drug.name) {
+                    c.classList.add('denial-animation');
+                    setTimeout(() => {
+                        c.classList.remove('denial-animation');
+                    }, 500);
+                }
+            });
+        }
+
+        function removeCard(drugName) {
+            const cardElements = document.querySelectorAll('.card');
+            cardElements.forEach(c => {
+                if (c.drugData && c.drugData.name === drugName) {
+                    c.classList.remove('placed');
+                }
+            });
+
+            delete gameState.correctPlacements[drugName];
+
+            document.querySelectorAll('.placed-cards').forEach(container => {
+                const cards = container.querySelectorAll('.placed-card');
+                cards.forEach(card => {
+                    if (card.textContent.includes(drugName)) {
+                        card.remove();
+                    }
+                });
+            });
+
+            updateStats();
+            updateRemainingCount();
+        }
+
+        function updateStats() {
+            const correct = Object.keys(gameState.correctPlacements).length;
+            document.getElementById('correctCount').textContent = correct;
+
+            let total = 0;
+            Object.values(categories).forEach(cat => {
+                total += cat.drugs.length;
+            });
+
+            const progress = Math.round((correct / total) * 100);
+            document.getElementById('progressPercent').textContent = progress;
+        }
+
+        function updateRemainingCount() {
+            const placedCards = document.querySelectorAll('.card.placed');
+            const total = document.querySelectorAll('.card').length;
+            const remaining = total - placedCards.length;
+            document.getElementById('remainingCount').textContent = remaining;
+        }
+
+        function showHint() {
+            alert('💡 HINTS:\n\n📌 LEFT SIDE (2/3) = Categories\n🎴 RIGHT SIDE (1/3) = Your drug cards\n\n🎯 Drag from RIGHT to LEFT!\n\n✅ Correct = Card moves to category\n❌ Wrong = Card bounces back\n\nScroll independently to see bottom cards easily!');
+        }
+
+        function checkCompletion() {
+            let total = 0;
+            Object.values(categories).forEach(cat => {
+                total += cat.drugs.length;
+            });
+
+            const correct = Object.keys(gameState.correctPlacements).length;
+
+            if (correct === total) {
+                setTimeout(() => {
+                    document.getElementById('finalScore').textContent = `${correct}/${total} Perfect!`;
+                    document.getElementById('performance').textContent = '🎓 You\'re a Drug Master! Pharmacology superstar!';
+                    document.getElementById('completionModal').classList.add('show');
+                }, 800);
+            }
+        }
+
+        function resetGame() {
+            gameState = {
+                correctPlacements: {},
+                cardPositions: {},
+            };
+            draggedCardData = null;
+            document.getElementById('completionModal').classList.remove('show');
+            initGame();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
